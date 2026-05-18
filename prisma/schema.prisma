@@ -1,0 +1,149 @@
+// Flor Psicologa — Prisma Schema
+// Documentación: proyects/Flor Psicologa/SCHEMA.md
+// ADRs: proyects/Flor Psicologa/DECISIONS.md
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Pacientes ────────────────────────────────────────────
+model Patient {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  firstName   String   @map("first_name")
+  lastName    String   @map("last_name")
+  email       String?
+  phone       String?
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+  dni         String?
+  referredBy  String?  @map("referred_by")
+  status      PatientStatus @default(ACTIVE)
+  sessionFee  Decimal? @map("session_fee") @db.Decimal(10, 2)
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at") // Soft delete — ADR-003
+
+  intake      PatientIntake?
+  sessions    Session[]
+
+  @@map("patients")
+}
+
+enum PatientStatus {
+  ACTIVE
+  INACTIVE
+  ON_HOLD
+
+  @@map("patient_status")
+}
+
+// ── Entrevista Inicial / Anamnesis ───────────────────────
+model PatientIntake {
+  id                      String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId               String  @unique @map("patient_id") @db.Uuid
+  reasonForConsultation   String? @map("reason_for_consultation")
+  relevantHistory         String? @map("relevant_history")
+  currentMedications      String? @map("current_medications")
+  emergencyContactName    String? @map("emergency_contact_name")
+  emergencyContactPhone   String? @map("emergency_contact_phone")
+  createdAt               DateTime @default(now()) @map("created_at")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@map("patient_intake")
+}
+
+// ── Sesiones / Turnos ────────────────────────────────────
+model Session {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  patientId       String        @map("patient_id") @db.Uuid
+  scheduledAt     DateTime      @map("scheduled_at")
+  durationMinutes Int           @default(50) @map("duration_minutes")
+  status          SessionStatus @default(SCHEDULED)
+  fee             Decimal?      @db.Decimal(10, 2)
+  sessionType     SessionType   @default(INDIVIDUAL) @map("session_type")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  deletedAt       DateTime?     @map("deleted_at") // Soft delete — ADR-003
+
+  patient       Patient        @relation(fields: [patientId], references: [id])
+  clinicalNote  ClinicalNote?
+  payment       Payment?
+
+  @@map("sessions")
+}
+
+enum SessionStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+
+  @@map("session_status")
+}
+
+enum SessionType {
+  INDIVIDUAL
+  COUPLE
+  ONLINE
+
+  @@map("session_type")
+}
+
+// ── Notas Clínicas ───────────────────────────────────────
+// Sin WYSIWYG — texto estructurado. Ver ADR-004.
+model ClinicalNote {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId      String   @unique @map("session_id") @db.Uuid
+  patientId      String   @map("patient_id") @db.Uuid
+  content        String?
+  moodAssessment String?  @map("mood_assessment")
+  tags           String[] @default([])
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at") // Soft delete — ADR-003
+
+  session Session @relation(fields: [sessionId], references: [id])
+
+  @@map("clinical_notes")
+}
+
+// ── Pagos ────────────────────────────────────────────────
+// Sin soft delete — los pagos se condonan (waived), nunca se borran.
+model Payment {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sessionId String        @unique @map("session_id") @db.Uuid
+  patientId String        @map("patient_id") @db.Uuid
+  amount    Decimal       @db.Decimal(10, 2)
+  method    PaymentMethod @default(CASH)
+  status    PaymentStatus @default(PENDING)
+  paidAt    DateTime?     @map("paid_at")
+  notes     String?
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  session Session @relation(fields: [sessionId], references: [id])
+
+  @@map("payments")
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  OTHER
+
+  @@map("payment_method")
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  WAIVED
+
+  @@map("payment_status")
+}
