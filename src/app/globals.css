@@ -4,10 +4,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Fuentes */
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-lora);
-  --font-mono: var(--font-mono);
+  /* Fuentes — sistema hasta conectar Google Fonts */
+  --font-sans: system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: monospace;
 
   /* Colores base — Paleta Cálida Terapéutica */
   --color-background:     var(--background);

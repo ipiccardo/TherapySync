@@ -1,4 +1,12 @@
-export default function LoginPage() {
+import { loginAction } from "./actions"
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; redirectTo?: string }>
+}) {
+  const { error } = await searchParams
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--background)] px-4">
       <div className="w-full max-w-sm">
@@ -15,8 +23,17 @@ export default function LoginPage() {
           </p>
         </div>
 
+        {/* Error */}
+        {error && (
+          <div className="mb-4 rounded-[var(--radius-md)] bg-[var(--error-bg)] px-4 py-3 text-sm text-[var(--error)]">
+            {error === "Invalid login credentials"
+              ? "Email o contraseña incorrectos"
+              : error}
+          </div>
+        )}
+
         {/* Form */}
-        <form className="space-y-4">
+        <form action={loginAction} className="space-y-4">
           <div>
             <label
               htmlFor="email"
@@ -30,8 +47,8 @@ export default function LoginPage() {
               type="email"
               autoComplete="email"
               required
-              placeholder="flor@ejemplo.com"
               className="w-full rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
+              placeholder="tu@email.com"
             />
           </div>
 
@@ -48,8 +65,8 @@ export default function LoginPage() {
               type="password"
               autoComplete="current-password"
               required
-              placeholder="••••••••"
               className="w-full rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
+              placeholder="••••••••"
             />
           </div>
 
