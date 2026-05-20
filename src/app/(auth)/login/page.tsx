@@ -1,4 +1,5 @@
 import { loginAction } from "./actions"
+import { PasswordInput } from "./PasswordInput"
 
 export default async function LoginPage({
   searchParams,
@@ -59,15 +60,7 @@ export default async function LoginPage({
             >
               Contraseña
             </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              className="w-full rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] transition-colors focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]"
-              placeholder="••••••••"
-            />
+            <PasswordInput />
           </div>
 
           <button
